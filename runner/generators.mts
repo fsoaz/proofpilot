@@ -3,13 +3,55 @@ import { join } from "node:path";
 import { feature, type Source } from "../shared/protocol.ts";
 import { patchSchema } from "./patch.mts";
 
-export const model = "openai/gpt-5.4";
-export const eveUrl = "http://127.0.0.1:4319";
-export const liveEnabled = () => Boolean(process.env.AI_GATEWAY_API_KEY);
-export const liveGeneratorName = () => process.env.PROOFPILOT_GENERATOR === "gateway" ? "AI Gateway" : "Eve via AI Gateway";
+const gatewayModel = "openai/gpt-5.4";
+const liveProviders = {
+  openrouter: {
+    name: "OpenRouter",
+    model: "deepseek/deepseek-v4.1-flash-1017",
+    key: "OPENROUTER_API_KEY",
+    endpoint: "https://openrouter.ai/api/v1/chat/completions",
+  },
+  gateway: {
+    name: "AI Gateway",
+    model: gatewayModel,
+    key: "AI_GATEWAY_API_KEY",
+    endpoint: "https://ai-gateway.vercel.sh/v1/chat/completions",
+  },
+  eve: {
+    name: "Eve via AI Gateway",
+    model: gatewayModel,
+    key: "AI_GATEWAY_API_KEY",
+  },
+} as const;
+const eveUrl = "http://127.0.0.1:4319";
 
 export type Generation = { output: unknown; model?: string; provider?: string };
 export type Generator = (source: Source, feedback: string, attempt: number) => Promise<Generation>;
+
+type LiveConfiguration = { error: string } | {
+  kind: keyof typeof liveProviders;
+  name: string;
+  model: string;
+  generate: Generator;
+};
+
+export function configureLiveGenerator(env: Record<string, string | undefined> = process.env): LiveConfiguration {
+  const kind = env.PROOFPILOT_GENERATOR || (env.AI_GATEWAY_API_KEY && !env.OPENROUTER_API_KEY ? "eve" : "openrouter");
+  if (kind !== "openrouter" && kind !== "gateway" && kind !== "eve") {
+    return { error: "Set PROOFPILOT_GENERATOR to openrouter, gateway, or eve." };
+  }
+  const provider = liveProviders[kind];
+  const apiKey = env[provider.key];
+  if (!apiKey) return { error: `Set ${provider.key} in .env.local to use ${provider.name}.` };
+
+  const generate: Generator = (source, feedback) => {
+    const message = `Feature request: ${feature.request}\n\nFeedback: ${feedback}\n\nCurrent files:\n${JSON.stringify(source)}`;
+    return "endpoint" in provider
+      ? generateDirect(provider, apiKey, message)
+      : generateWithEve(`${instructions}\n\n${message}`);
+  };
+  return { kind, name: provider.name, model: provider.model, generate };
+}
 
 export function rehearsalGenerator(root: string): Generator {
   return async (source, _feedback, attempt) => {
@@ -36,33 +78,41 @@ const instructions = [
   "Only explicitly archived items should leave the board. Archive actions must be safe to repeat.",
 ].join(" ");
 
-export const liveGenerator: Generator = async (source, feedback) => {
-  if (!liveEnabled()) throw new Error("Set AI_GATEWAY_API_KEY in .env.local to run Live AI.");
-  const message = `Feature request: ${feature.request}\n\nFeedback: ${feedback}\n\nCurrent files:\n${JSON.stringify(source)}`;
-  if (process.env.PROOFPILOT_GENERATOR === "gateway") {
-    const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.AI_GATEWAY_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "system", content: instructions }, { role: "user", content: message }],
-        response_format: { type: "json_schema", json_schema: { name: "candidate_patch", strict: true, schema: patchSchema } },
-        max_completion_tokens: 7000,
+async function generateDirect(
+  { name, model, endpoint }: typeof liveProviders.openrouter | typeof liveProviders.gateway,
+  apiKey: string,
+  message: string,
+): Promise<Generation> {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: "system", content: instructions }, { role: "user", content: message }],
+      response_format: { type: "json_schema", json_schema: { name: "candidate_patch", strict: true, schema: patchSchema } },
+      max_completion_tokens: 7000,
+      ...(endpoint === liveProviders.openrouter.endpoint && {
+        reasoning: { effort: "none" },
+        provider: { only: ["deepinfra/fp8"], require_parameters: true },
       }),
-      signal: AbortSignal.timeout(100_000),
-    });
-    if (!response.ok) throw new Error(`AI Gateway returned HTTP ${response.status}.`);
-    const data = await response.json();
-    let output: unknown;
-    try {
-      output = JSON.parse(data.choices?.[0]?.message?.content ?? "null");
-    } catch {
-      output = null;
-    }
-    return { output, model: data.model ?? model, provider: response.headers.get("x-ai-gateway-provider") ?? undefined };
+    }),
+    signal: AbortSignal.timeout(100_000),
+  }).catch((error: unknown) => {
+    const cause = error instanceof Error ? error.cause : undefined;
+    const code = typeof cause === "object" && cause && "code" in cause ? cause.code : undefined;
+    const detail = code === "EAI_AGAIN" || code === "ENOTFOUND" ? ` (DNS ${code})` : "";
+    throw new Error(`${name} request to ${endpoint} failed${detail}.`, { cause: error });
+  });
+  if (!response.ok) throw new Error(`${name} returned HTTP ${response.status}.`);
+  const data = await response.json();
+  let output: unknown;
+  try {
+    output = JSON.parse(data.choices?.[0]?.message?.content ?? "null");
+  } catch {
+    output = null;
   }
-  return generateWithEve(`${instructions}\n\n${message}`);
-};
+  return { output, model: data.model ?? model, provider: response.headers.get("x-ai-gateway-provider") ?? data.provider ?? undefined };
+}
 
 async function generateWithEve(message: string): Promise<Generation> {
   const { Client } = await import("eve/client");
@@ -72,7 +122,7 @@ async function generateWithEve(message: string): Promise<Generation> {
   try {
     const result = await delivery.result({ signal });
     if (result.status === "failed") throw new Error("Eve could not complete generation. Check the local Eve logs and AI Gateway configuration.");
-    return { output: result.data, model };
+    return { output: result.data, model: gatewayModel };
   } finally {
     await session.end({ reason: "Candidate generation finished", signal: AbortSignal.timeout(3000) }).catch(() => {});
   }

@@ -18,11 +18,11 @@ To restart the dashboard independently of an active run, start `npm run worker` 
 
 ## Live AI
 
-1. Copy `.env.example` to `.env.local` and set `AI_GATEWAY_API_KEY` to a Vercel AI Gateway key. Restart the worker. The default generator is Eve with `openai/gpt-5.4`.
-2. With the worker running, run `npm run smoke:live`. It requests one real structured patch, checks it, and prints its model, file names, and candidate hash.
-3. Select **Live AI** and run the request. A first-try pass ends the run. An assertion failure is sent back with the current candidate source.
+1. Copy `.env.example` to `.env.local` and set `OPENROUTER_API_KEY` to an OpenRouter key. The OpenRouter generator uses `deepseek/deepseek-v4.1-flash-1017`.
+2. Run `npm run smoke:live` in a terminal with HTTPS access to the configured provider. It requests one structured patch, checks it, and prints its model, file names, and candidate hash. Start the local Eve service with `npm run worker` first if you selected Eve.
+3. Start or restart the worker, then select **Live AI** in the dashboard. A first-try pass ends the run. An assertion failure is sent back with the current candidate source.
 
-If Eve remains unavailable, set `PROOFPILOT_GENERATOR=gateway` in `.env.local` and restart the worker to use Gateway’s structured-output HTTP adapter. The manifest records which generator produced each attempt.
+Set `PROOFPILOT_GENERATOR=gateway` for direct Vercel AI Gateway requests or `PROOFPILOT_GENERATOR=eve` for Eve. Both use `AI_GATEWAY_API_KEY` and `openai/gpt-5.4`. When the selector is unset, ProofPilot uses OpenRouter if its key is set and Eve if only the AI Gateway key is set. The manifest records which generator produced each attempt.
 
 ## Three-minute walkthrough
 

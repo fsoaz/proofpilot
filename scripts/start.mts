@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
-import { liveEnabled, liveGeneratorName } from "../runner/generators.mts";
+import { configureLiveGenerator } from "../runner/generators.mts";
 
 if (existsSync(".env.local")) loadEnvFile(".env.local");
 
@@ -34,8 +34,9 @@ process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 
 if (!args.has("--dashboard-only")) {
+  const live = configureLiveGenerator();
   start("Worker", "runner/worker.mts");
-  if (liveEnabled() && liveGeneratorName().startsWith("Eve")) {
+  if (!("error" in live) && live.kind === "eve") {
     start("Eve", "node_modules/eve/bin/eve.js", "dev", "--host", "127.0.0.1", "--port", "4319", "--no-ui", "--no-default-extensions");
   }
 }

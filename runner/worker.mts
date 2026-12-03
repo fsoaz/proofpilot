@@ -5,13 +5,14 @@ import { fileURLToPath } from "node:url";
 import { isLoopbackHost, workerPort, workerUrl } from "../shared/local.ts";
 import { type Run } from "../shared/protocol.ts";
 import { executeRun } from "./execute.mts";
-import { liveEnabled, liveGenerator, liveGeneratorName, model, rehearsalGenerator } from "./generators.mts";
+import { configureLiveGenerator, rehearsalGenerator } from "./generators.mts";
 import { readSource } from "./patch.mts";
 import { RunStore } from "./store.mts";
 import { prepareVerifier } from "./verifier.mts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const store = new RunStore(process.env.PROOFPILOT_DATA_DIR ?? join(root, ".proofpilot/runs"));
+const live = configureLiveGenerator();
 let active = false;
 let ready = false;
 
@@ -37,7 +38,8 @@ async function start(request: IncomingMessage, response: ServerResponse) {
   }
   if (mode !== "live" && mode !== "rehearsal") return json(response, 400, { error: "Choose Live AI or Rehearsal." });
   if (active) return json(response, 409, { error: "A run is already in progress." });
-  if (mode === "live" && !liveEnabled()) return json(response, 422, { error: "Set AI_GATEWAY_API_KEY in .env.local and restart the worker." });
+  const generator = mode === "live" ? live : { generate: rehearsalGenerator(root), name: "Rehearsal script", model: undefined };
+  if ("error" in generator) return json(response, 422, { error: `${generator.error} Restart the worker after updating its configuration.` });
 
   active = true;
   const createdAt = new Date().toISOString();
@@ -55,9 +57,9 @@ async function start(request: IncomingMessage, response: ServerResponse) {
   void executeRun(run, store, {
     original: () => readSource(join(root, "fixture")),
     prepareVerifier,
-    generate: mode === "live" ? liveGenerator : rehearsalGenerator(root),
-    generatorName: mode === "live" ? liveGeneratorName() : "Rehearsal script",
-    modelId: mode === "live" ? model : undefined,
+    generate: generator.generate,
+    generatorName: generator.name,
+    modelId: generator.model,
   }).catch((error) => {
     console.error("Unable to persist run state", error);
     // Exit so recovery can mark the unfinished run on the next worker start.
@@ -73,7 +75,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
   const path = request.url ?? "";
   if (path === "/runs" && request.method === "POST") return start(request, response);
   if (request.method !== "GET") return json(response, 405, { error: "Method unavailable." });
-  if (path === "/runs") return json(response, 200, { runs: await store.list(), active, live: liveEnabled() });
+  if (path === "/runs") return json(response, 200, { runs: await store.list(), active, live: !("error" in live) });
 
   const match = /^\/runs\/([a-f0-9-]{36})(?:\/artifacts\/([a-z0-9.-]+))?$/.exec(path);
   const run = match ? await store.read(match[1]) : undefined;
