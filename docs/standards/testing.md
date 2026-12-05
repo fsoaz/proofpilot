@@ -24,3 +24,13 @@ The [trusted verifier](../../verifier/browser.mjs) begins every candidate attemp
 | `duplicates` | Repeating the archive operation preserves one copy of each archived task. |
 
 For Rehearsal, expect attempt 1 to fail `persistence` and skip its dependent checks. Attempt 2 must pass all eight. Review both attempts and confirm screenshots, the unified diff, and the trace are accessible. To test recovery, interrupt the worker after a baseline has been saved, restart it, and confirm the run is marked **Interrupted** with its baseline evidence available.
+
+## Security increment acceptance
+
+Use the pinned Node version and a Linux host with the rootless verifier image. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build`. Ensure loopback ports 3000 and 4318 are free. In separate terminals at the repository root, run:
+
+1. `PROOFPILOT_DATA_DIR=$(mktemp -d "$PWD/.proofpilot/accept.XXXXXX") node runner/worker.mts`
+2. `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000`
+3. `node scripts/accept-rehearsal.mts`
+
+The check requires empty run history. It submits chunked requests to the worker and production dashboard proxy, checks rejection at 1,025 bytes before admission, then runs a 1,024-byte Rehearsal through each entry point. It checks both attempts, the verified hash, and screenshot, trace and diff responses through both HTTP layers. The script prints both run IDs. Stop the two services after the check. Keep the generated manifests and artifacts in the ignored data directory.

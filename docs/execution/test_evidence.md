@@ -200,3 +200,16 @@ The repair files are in the Git-ignored `.proofpilot/openrouter-archive-repair.K
 | `candidate.png`, `candidate.zip` | Chromium screenshot and Playwright trace |
 
 The repair and Chromium check ran directly through the generator and verifier. A verified Live AI dashboard run remains pending.
+
+## Security increment acceptance for dbfd36e
+
+Accepted the request-size and artifact-cache behavior of product commit `dbfd36ed6d34fd715828abaebbc14b28510e9ad8` using Node 26.13.1 and the production dashboard API. Type checking, all 12 Node tests, and the production build passed. Root and verifier npm audits each reported zero vulnerabilities. The installed local verifier image ID observed before execution was `165406d71c566baec5215eb586932b5b485062580585422279ab443bbc464a8b`.
+
+| Entry point | Rehearsal run ID | Result |
+| --- | --- | --- |
+| Dashboard proxy | `9da483cf-5ca6-4ee2-ace5-305a24156abd` | VERIFIED |
+| Direct worker | `497b89c5-dea9-4d0e-9117-b76909e13c2e` | VERIFIED |
+
+Both routes rejected chunked 1,025-byte requests with HTTP 413 and the history remained empty. Each accepted a 1,024-byte request. In both runs, attempt 1 passed five checks, failed persistence and skipped explicit and duplicates. Attempt 2 passed all eight. Both verified hashes matched the passing attempt and each other: `c124e3b700fef4eebaf801337a77a2683622dc24719956dd6b82bf938231dc78`. Baseline and attempt screenshots and traces, plus both attempt diffs, downloaded through both routes with the expected file signatures or diff hunks and Cache-Control no-store.
+
+Local evidence is under `.proofpilot/accept-dbfd36e.NCOf8V/<run-id>/`. Follow the [acceptance procedure](../standards/testing.md#security-increment-acceptance) to produce fresh evidence. This milestone covers Rehearsal and the tested HTTP boundaries. Credentialed generation, verifier provenance and external pilot approval remain open.
