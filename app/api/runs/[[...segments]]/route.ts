@@ -1,3 +1,4 @@
+import { boundedText, BodyLimitError } from "../../../../shared/body";
 import { isLoopbackHost, workerUrl } from "../../../../shared/local";
 
 type Context = { params: Promise<{ segments?: string[] }> };
@@ -11,11 +12,26 @@ async function proxy(request: Request, context: Context) {
   const { segments = [] } = await context.params;
   const path = segments.map(encodeURIComponent).join("/");
   const destination = `${workerUrl}/runs${path ? "/" + path : ""}`;
+  const write = request.method === "POST";
+  let body: string | undefined;
+  if (write) {
+    if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
+      return Response.json({ error: "Expected application/json." }, { status: 415 });
+    }
+    if (Number(request.headers.get("content-length")) > 1024) {
+      return Response.json({ error: "Request is too large." }, { status: 413 });
+    }
+    try {
+      body = await boundedText(request.body, 1024, AbortSignal.timeout(5000));
+    } catch (error) {
+      const oversized = error instanceof BodyLimitError;
+      return Response.json({ error: oversized ? "Request is too large." : "Request body unavailable." }, { status: oversized ? 413 : 408 });
+    }
+  }
   try {
-    const write = request.method === "POST";
     const worker = await fetch(destination, {
       method: request.method,
-      body: write ? await request.text() : undefined,
+      body,
       headers: write ? { "Content-Type": request.headers.get("content-type") ?? "" } : undefined,
       cache: "no-store",
       signal: AbortSignal.timeout(5000),

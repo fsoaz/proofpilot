@@ -25,11 +25,14 @@ async function start(request: IncomingMessage, response: ServerResponse) {
   if (request.headers["content-type"]?.split(";")[0] !== "application/json") {
     return json(response, 415, { error: "Expected application/json." });
   }
-  let body = "";
+  const chunks: Buffer[] = [];
+  let size = 0;
   for await (const chunk of request) {
-    body += chunk;
-    if (body.length > 1024) return json(response, 413, { error: "Request is too large." });
+    size += chunk.length;
+    if (size > 1024) return json(response, 413, { error: "Request is too large." });
+    chunks.push(chunk);
   }
+  const body = Buffer.concat(chunks).toString("utf8");
   let mode: unknown;
   try {
     mode = JSON.parse(body)?.mode;
@@ -87,14 +90,14 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
   response.writeHead(200, {
     "Content-Type": run.artifacts[name],
     "X-Content-Type-Options": "nosniff",
-    "Cache-Control": "private, max-age=3600",
+    "Cache-Control": "no-store",
     "Content-Length": data.length,
     ...(name.endsWith(".zip") && { "Content-Disposition": `attachment; filename="${name}"` }),
   });
   response.end(data);
 }
 
-const server = createServer((request, response) => {
+const server = createServer({ requestTimeout: 5000, connectionsCheckingInterval: 1000 }, (request, response) => {
   void handle(request, response).catch((error) => {
     console.error(error);
     if (!response.headersSent) json(response, 500, { error: "The local worker could not access run data." });

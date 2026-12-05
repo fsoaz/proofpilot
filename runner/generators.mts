@@ -1,3 +1,4 @@
+import { boundedText } from "../shared/body.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { feature, type Source } from "../shared/protocol.ts";
@@ -104,7 +105,7 @@ async function generateDirect(
     throw new Error(`${name} request to ${endpoint} failed${detail}.`, { cause: error });
   });
   if (!response.ok) throw new Error(`${name} returned HTTP ${response.status}.`);
-  const data = await response.json();
+  const data = JSON.parse(await boundedText(response.body, 1024 * 1024, AbortSignal.timeout(100_000)));
   let output: unknown;
   try {
     output = JSON.parse(data.choices?.[0]?.message?.content ?? "null");
