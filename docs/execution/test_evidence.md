@@ -213,3 +213,46 @@ Accepted the request-size and artifact-cache behavior of product commit `dbfd36e
 Both routes rejected chunked 1,025-byte requests with HTTP 413 and the history remained empty. Each accepted a 1,024-byte request. In both runs, attempt 1 passed five checks, failed persistence and skipped explicit and duplicates. Attempt 2 passed all eight. Both verified hashes matched the passing attempt and each other: `c124e3b700fef4eebaf801337a77a2683622dc24719956dd6b82bf938231dc78`. Baseline and attempt screenshots and traces, plus both attempt diffs, downloaded through both routes with the expected file signatures or diff hunks and Cache-Control no-store.
 
 Local evidence is under `.proofpilot/accept-dbfd36e.NCOf8V/<run-id>/`. Follow the [acceptance procedure](../standards/testing.md#security-increment-acceptance) to produce fresh evidence. This milestone covers Rehearsal and the tested HTTP boundaries. Credentialed generation, verifier provenance and external pilot approval remain open.
+
+## Validation baseline at 344b71f
+
+- [GitHub Actions](https://github.com/fsoaz/proofpilot/actions/runs/47558931765) passed clean installation, type checking, all 12 Node tests, production build, and both npm audits. The audits reported zero vulnerabilities at that time. No lint or coverage gate is configured.
+- Local Node 26.13.1 checks passed type checking, 12 tests and build. The [acceptance script](../../scripts/accept-rehearsal.mts) verified Rehearsal via dashboard `e18d07d1-f2be-4734-ab87-45f3cb00ab12` and worker `20cb7b2d-d654-4de4-b28b-5a0fbc3f88c3`. Both reproduced the historical passing hash. Temporary artifacts may expire.
+- Local browser runs used existing dependencies after a clean install was blocked. The default shell reported Node 22.23.4. Installed diff, Eve, lucide-react, @types/node, and @types/react differed from the lockfile. Clean-install browser acceptance remains outstanding.
+- A temporary Ollama adapter using `qwen3:4b` encountered two transport errors or timeouts. A narrower JavaScript-only prompt exhausted three attempts with `FAILED` in run `1455c5c9-2141-4295-a399-f427a4065b06`. No native Ollama integration was added.
+
+## OpenRouter dashboard verification, 2026-12-12 UTC
+
+Run `2b67dd6b-7fc5-471e-9eb1-076a9907fe50` reached **VERIFIED** in 27.004 seconds (02:21:55–02:22:22 UTC). Playwright selected Live AI and clicked Run Live AI in the production dashboard. The worker used the original prompt, patch rules, and isolated Chromium verifier. Both attempts reported OpenRouter, `deepseek/deepseek-v4.1-flash-1017`, and DeepInfra.
+
+- The separate smoke initially hit sandbox DNS failure. With HTTPS access it authorized a three-file patch with hash `4bd18f13aad94e8dcad942c3e8490ddf9920933bf02fae9ab95a1e411c24b289`.
+- Dashboard attempt 1 failed patch authorization with “Expected an explanation and one to three file replacements.” It produced no candidate browser evidence. The worker passed the rejection to attempt 2 automatically.
+- Attempt 2 changed `index.html` and `app.js`. All eight checks passed. Reapplying the stored diff to the fixture in memory reproduced the evidence and verified SHA-256 `6a866ce0a3e4e387313dbafd0b73e44c3c6f4704bb047703511261ea01318dd7`.
+- All five registered artifacts were retrieved via the proxy with valid signatures or diff hunks and no-store headers. Both traces passed ZIP integrity checks. The dashboard showed Verified and eight checks, rendered the diff, and downloaded the trace.
+
+Local evidence is under `.proofpilot/runs/2b67dd6b-7fc5-471e-9eb1-076a9907fe50/`. The dashboard capture is `.proofpilot/dashboard-2b67dd6b-7fc5-471e-9eb1-076a9907fe50.png`. This run demonstrated automatic recovery from patch rejection. No browser assertion failed, so automatic repair of a Chromium failure remains unobserved in a dashboard run.
+
+Environment: application source at `344b71f`, Node 26.13.1, existing verifier image `165406d71c566baec5215eb586932b5b485062580585422279ab443bbc464a8b`. The production build and worker used the existing local dependency versions, including diff 8.0.4, Eve 1.1.0 and lucide-react 1.76.0. A clean lockfile installation was not tested in this run.
+
+## Five OpenRouter dashboard runs, 2026-12-12 UTC
+
+Five new sequential Live AI submissions used the preceding dashboard environment and unchanged application source, prompt, three-attempt limit, and verifier. The earlier smoke and dashboard run are excluded. All nine generation attempts reported OpenRouter, `deepseek/deepseek-v4.1-flash-1017`, and DeepInfra. Services restarted between runs 2 and 3. No failed run was replaced.
+
+| Run ID | Seconds | Attempts in order | Verdict |
+| --- | ---: | --- | --- |
+| `7f649927-9470-42d6-b1ca-e2a8ddda86a1` | 24.542 | Patch rejected → 8/8 | VERIFIED |
+| `afa5dd45-a7c2-4a47-a1f9-0b63fe8d0ff1` | 44.048 | Patch rejected → visible failed → ambiguous Archive buttons | ERROR |
+| `7ca3648e-aed3-466f-89cb-ffd8f99398da` | 17.935 | 8/8 | VERIFIED |
+| `53fc3521-8761-4fc5-8b30-63fbe3f30f56` | 18.442 | 8/8 | VERIFIED |
+| `f0767fd7-ca0f-4962-8d2d-25f27b418c5d` | 34.943 | completion failed → 8/8 | VERIFIED |
+
+Four of five verified, including two on the first attempt. The mean was 1.8 attempts and 27.982 seconds per run, with a median of 24.542 seconds from creation to terminal event across all five. One of two runs with a browser assertion failure subsequently verified. These are observations from a small sample. The manifests do not report costs.
+
+- Run 2 timed out looking for Archive. After feedback, two disabled per-task buttons matched that exact name. Playwright raised a strict mode error at [the Archive click](../../verifier/browser.mjs#L117). The verifier exited before returning attempt 3 evidence. The worker retained the baseline and attempt 2 records.
+- Run 5 timed out locating the checkbox named Run launch QA. The next input included the exact assertion details. The model changed the checkbox accessible name from a longer phrase to the task title. Chromium passed all eight checks without manual guidance. The verified hash was `2b2c2362529b7e58d948a841e1685957218535f5ad2a9d33f54f6e6508c8b4c5`.
+
+Each follow-up input matched the preceding rejection or failed assertions. All 28 registered artifacts were retrieved through the dashboard proxy with no-store headers and checked for signatures or diff hunks. All 11 trace archives passed ZIP integrity checks. Reapplying all six recorded candidate diffs to the original fixture reproduced their hashes. All four verified hashes matched their passing candidates. Evidence is under `.proofpilot/runs/<run-id>/` with dashboard captures at `.proofpilot/dashboard-<run-id>.png`.
+
+### OpenRouter session cost
+
+The user reported a session total of **USD 0.0087** from OpenRouter. No itemized billing data was supplied to separate the smoke, the initial dashboard run, and the five-run batch.

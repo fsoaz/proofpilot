@@ -11,4 +11,4 @@ The architecture review approved a one-feature local MVP and requested changes t
 | Rehearsal credibility | Candidate origin is visible in the dashboard and manifest. The verification verdict comes from Playwright in both modes. |
 | Eve integration checkpoint | Eve reported healthy with `openai/gpt-5.4` and an empty tool list. Credentialed output remains pending. A direct Gateway adapter is available through configuration. |
 
-The rehearsal gives a repeatable demonstration of browser verification. A credentialed run is the remaining evidence for model-generated changes and feedback-driven repair when a browser check fails.
+At review time, credentialed browser repair was pending. [Later OpenRouter runs](test_evidence.md#five-openrouter-dashboard-runs-2026-12-12-utc) demonstrated automatic repair after a failed completion check. Credentialed Eve and direct Gateway verification remain unconfirmed.

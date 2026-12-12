@@ -6,7 +6,7 @@
 | TypeScript interfaces | `npm run typecheck` |
 | Production compilation | `npm run build` |
 | Real browser verification | Run Rehearsal from the dashboard after `npm run build:verifier`. |
-| Credentialed patch generation | Run `npm run smoke:live` with the worker and optional Eve service running, then run Live AI in the dashboard. |
+| Credentialed patch generation | Run `npm run smoke:live` with the selected provider configured (only Eve requires a local service), then run Live AI in the dashboard. |
 
 ## Browser acceptance
 
@@ -27,7 +27,7 @@ For Rehearsal, expect attempt 1 to fail `persistence` and skip its dependent che
 
 ## Security increment acceptance
 
-Use the pinned Node version and a Linux host with the rootless verifier image. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build`. Ensure loopback ports 3000 and 4318 are free. In separate terminals at the repository root, run:
+Use the pinned Node version and a Linux host with the rootless verifier image. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build`. Create the ignored parent directory with `mkdir -p .proofpilot`. Ensure loopback ports 3000 and 4318 are free. In separate terminals at the repository root, run:
 
 1. `PROOFPILOT_DATA_DIR=$(mktemp -d "$PWD/.proofpilot/accept.XXXXXX") node runner/worker.mts`
 2. `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000`

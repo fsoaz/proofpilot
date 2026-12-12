@@ -2,14 +2,15 @@
 
 ## Purpose and scope
 
-ProofPilot verifies AI-generated changes to the bundled Relay task board using independent browser checks and records evidence for the exact tested candidate. The MVP supports one local user, one active run, and one fixed feature request. Rehearsal is scripted; Live AI is model-generated. Both use the same authorization and verification pipeline.
+ProofPilot verifies AI-generated changes to the bundled Relay task board using independent browser checks and records evidence for the exact tested candidate. The MVP supports one local user, one active run, and one fixed feature request. Rehearsal uses scripted edits. Live AI uses model-generated edits. Both use the same authorization and verification pipeline.
 
 Before changing code, read the relevant implementation and tests, plus the applicable documentation:
-- [Product](docs/context/product.md), [architecture](docs/context/architecture.md), and [roadmap](docs/context/roadmap.md) for scope and design.
+- [Product](docs/PRODUCT.md) and [architecture](docs/ARCHITECTURE.md) describe the supported scenario and implementation.
+- [Roadmap](docs/ROADMAP.md) and [technical debt](docs/TECHNICAL_DEBT.md) distinguish planned work from proposed remedies and open decisions.
 - [Conventions](docs/standards/conventions.md), [API rules](docs/standards/api_rules.md), and [testing](docs/standards/testing.md) for component contracts.
 - [Current task](docs/execution/current_task.md), [work log](docs/execution/work_log.md), and [test evidence](docs/execution/test_evidence.md) for ongoing work and observed results.
 
-Use the current implementation, package scripts, and tests to verify documentation claims. Report discrepancies rather than silently assuming stale documentation is correct. Update affected documentation when behavior changes.
+Use the current implementation, package scripts, and tests to verify documentation claims. Report discrepancies rather than silently assuming stale documentation is correct. Update affected documentation when behavior changes. Keep setup in the [README](README.md), API and testing procedures in `docs/standards/`, and dated observations in `docs/execution/`. Preserve the distinction between observed results, intended behavior, and proposals.
 
 ## Engineering discipline
 
@@ -17,7 +18,7 @@ Use the current implementation, package scripts, and tests to verify documentati
 - Prefer correctness, security, reliability, maintainability, simplicity, and measured performance. Address root causes; consider edge cases, regressions, compatibility, and failure modes.
 - For nontrivial changes, inspect the relevant flow, identify risks and trade-offs, and establish a concise plan. Ask only when unresolved ambiguity materially affects the outcome; otherwise state consequential assumptions.
 - Keep diffs focused. Preserve existing behavior and user changes outside the requested scope. Avoid speculative abstractions, unrelated refactoring, dependencies, and architectural changes without justification.
-- Do not commit secrets, rewrite history, merge changes, or perform destructive operations without authorization.
+- Never expose or commit secrets. Obtain explicit authorization before committing, pushing, merging, rewriting history, or making destructive changes. Use the GitHub CLI for GitHub work and prefix new branches with `fs/`.
 
 ## Repository map
 
@@ -29,8 +30,8 @@ Use the current implementation, package scripts, and tests to verify documentati
 | `fixture/`, `rehearsal/` | Original Relay board and scripted candidates |
 | `shared/` | Run protocol, local configuration, deterministic seed |
 | `verifier/`, `Containerfile` | Trusted Playwright checks and isolated Chromium image |
-| `scripts/` | Local service startup and credentialed generation smoke |
-| `.github/workflows/ci.yml` | Automated type checking, regression tests, and production build |
+| `scripts/` | Local service startup and credentialed generation smoke, and Rehearsal acceptance |
+| `.github/workflows/ci.yml` | Automated type checking, regression tests, production build, and dependency audits |
 
 The worker owns execution and run storage; the dashboard starts and observes runs. Preserve that boundary and the ability to restart the dashboard independently.
 
@@ -46,22 +47,9 @@ Treat generated patches, candidate code, model responses, and candidate-produced
 - Require a matching tested source hash, all eight required checks passing, and committed evidence before reporting `VERIFIED`. Preserve atomic manifest/artifact writes and cumulative diffs against the original source. Never equate successful generation or patch authorization with browser verification.
 - Preserve cumulative repairs from the latest accepted candidate, the two-attempt Rehearsal and three-attempt Live AI limits, and the distinction between assertion exhaustion (`FAILED`), infrastructure errors or exhaustion without a valid candidate reaching browser verification (`ERROR`), and recovery of unfinished runs (`INTERRUPTED`). Rejected patches consume an attempt without modifying the accepted source.
 
-## Development commands
+## Development environment
 
-Use the Node version in `.node-version`, npm, and committed lockfiles. Browser verification requires Linux with rootless Podman, seccomp, and Chromium user namespaces.
-
-| Command | Purpose |
-| --- | --- |
-| `npm ci` | Install locked dependencies |
-| `npm run build:verifier` | Build the verifier image; rebuild after changes to verifier code, dependencies, seed, or Containerfile |
-| `npm run dev` | Start worker and dashboard at http://127.0.0.1:3000 |
-| `npm run worker` / `npm run dashboard` | Start services separately |
-| `npm run typecheck` | TypeScript validation |
-| `npm test` | Node regression tests |
-| `npm run build` / `npm start` | Build / run the production dashboard |
-| `npm run smoke:live` | Generate and authorize one real structured patch; not browser verification |
-
-Configure Live AI through `.env.local` using `.env.example` and the README. `PROOFPILOT_GENERATOR` accepts `openrouter` (requires `OPENROUTER_API_KEY`), `gateway` or `eve` (require `AI_GATEWAY_API_KEY`). Direct providers require HTTPS access; Eve also requires its local service running. With no selector, OpenRouter is the default unless only the Gateway key is configured, in which case Eve is selected. Keep generated evidence in the ignored `.proofpilot/` directory.
+Follow the [README](README.md) for prerequisites, commands, and provider selection. Use the pinned Node version and npm lockfiles. Keep local credentials in `.env.local` and generated evidence under the ignored `.proofpilot/` directory. Rebuild the verifier after changes to its code, dependencies, seed, or Containerfile.
 
 ## Coding conventions
 
