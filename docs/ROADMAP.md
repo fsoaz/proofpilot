@@ -7,9 +7,9 @@
 - Persistent local worker, bounded repairs, independent candidate verification, and interruption recovery.
 - Run history, screenshots, source diffs, check results, and trace downloads.
 
-## Open verifier bug
+## Verifier regression
 
-**Recommended next** — reproduce ambiguous Archive controls with a deterministic browser regression. Preserve a failed check and evidence when the candidate presents multiple matches. The current verifier exits with `ERROR`. [Handoff and acceptance criteria](execution/current_task.md#reproduce-ambiguous-archive-controls)
+The PP-001 pilot reproduced the ambiguous Archive control error and verified that the fix records a failed check, preserves evidence, and allows repair. [Acceptance record](execution/test_evidence.md#archive-control-regression-and-rehearsal-2026-12-19-utc)
 
 ## Planned security work and accepted baseline
 

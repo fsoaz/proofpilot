@@ -10,12 +10,9 @@ This handoff documents the tested application at `344b71f`. It introduces no app
 
 ## Reproduce ambiguous Archive controls
 
-**Recommended next action, still open.** In run `afa5dd45-a7c2-4a47-a1f9-0b63fe8d0ff1`, attempt 3 matched two disabled per-task Archive buttons. The [click](../../verifier/browser.mjs#L117) raised a Playwright strict mode error outside the [handled assertion types](../../verifier/browser.mjs#L82). The worker recorded `ERROR`. Only the baseline and attempt 2 have evidence. The failing source cannot be reconstructed from those diffs.
+In run `afa5dd45-a7c2-4a47-a1f9-0b63fe8d0ff1`, attempt 3 matched two disabled per-task Archive buttons. Playwright raised a strict mode error during the click, and the worker recorded `ERROR`. Only the baseline and attempt 2 retained browser evidence.
 
-1. Use Node 26.13.1 and a clean `npm ci` in a separate checkout. Confirm Linux, rootless Podman, seccomp, Chromium user namespaces, and free ports 3000 and 4318. No provider key is needed.
-2. Build the verifier with `npm run build:verifier`. Add a deterministic regression using a test-only candidate with two Archive buttons after archiving. Exercise the real isolated verifier. Keep the original fixture and Rehearsal unchanged.
-3. Require one unambiguous control before clicking. Expect `visible` to fail with actionable feedback and dependent checks to skip. Preserve screenshot and trace, allow repair when attempts remain, and expect `FAILED` on assertion exhaustion. Keep unexpected infrastructure failures as `ERROR`. Do not select an arbitrary match or catch all exceptions.
-4. Check [result validation](../../runner/verifier.mts) and [verdict handling](../../runner/execute.mts). Rebuild the image after verifier edits. Run `npm run typecheck`, `npm test`, `npm run build`, the new regression, and [both HTTP acceptance paths](../standards/testing.md#security-increment-acceptance). Record revision and evidence before closing.
+The [Engineering Squad v2 handoff for PP-001](PP-001-handoff.json) pins the original specification and acceptance criteria. The verifier now requires one Archive button before navigating. The [validation record](test_evidence.md#archive-control-regression-and-rehearsal-2026-12-19-utc) covers the reproduced failure, the repaired candidate, exhaustion, and both HTTP acceptance paths.
 
 ## Next security increment
 

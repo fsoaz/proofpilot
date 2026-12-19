@@ -25,6 +25,10 @@ The [trusted verifier](../../verifier/browser.mjs) begins every candidate attemp
 
 For Rehearsal, expect attempt 1 to fail `persistence` and skip its dependent checks. Attempt 2 must pass all eight. Review both attempts and confirm screenshots, the unified diff, and the trace are accessible. To test recovery, interrupt the worker after a baseline has been saved, restart it, and confirm the run is marked **Interrupted** with its baseline evidence available.
 
+### Ambiguous Archive controls
+
+After rebuilding the verifier with `npm run build:verifier`, run `node scripts/accept-archive-controls.mts` on the same rootless Podman host. The script uses a deterministic candidate that shows two Archive buttons after archiving. It checks that `visible` fails, dependent checks skip, and the failed attempt retains a screenshot and trace. It also checks that repair feedback leads to `VERIFIED` for an unambiguous candidate and that persistent ambiguity yields `FAILED`. The script prints the temporary evidence directory and run IDs. No provider key or dashboard is needed.
+
 ## Security increment acceptance
 
 Use the pinned Node version and a Linux host with the rootless verifier image. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build`. Create the ignored parent directory with `mkdir -p .proofpilot`. Ensure loopback ports 3000 and 4318 are free. In separate terminals at the repository root, run:

@@ -2,10 +2,6 @@
 
 The first column records current implementation facts. The second describes possible consequences. Remedies are proposals unless included in the [roadmap](ROADMAP.md) or [current task](execution/current_task.md). The grouping reflects the existing security milestones and suggested follow-up priorities.
 
-## Confirmed verifier bug
-
-An ambiguous Archive control caused a [strict mode error in run 2](execution/test_evidence.md#five-openrouter-dashboard-runs-2026-12-12-utc). This can terminate verification without attempt evidence or repair feedback. [Reproduction and proposed fix](execution/current_task.md#reproduce-ambiguous-archive-controls) remain open.
-
 ## Current security increment
 
 | Observed behavior | Risk | Proposed remediation |
@@ -30,3 +26,7 @@ An ambiguous Archive control caused a [strict mode error in run 2](execution/tes
 | [History and recovery](../runner/store.mts) parse all manifests without schema validation. The [dashboard](../app/page.tsx) polls history every 1.25 seconds. There is no retention limit. | A malformed manifest can prevent startup. Storage and repeated reads grow with run count. | Handle invalid records individually, validate persisted data, define retention, and measure history costs before changing storage. |
 | The [orchestrator](../runner/execute.mts) saves error messages and provider metadata. The [verifier adapter](../runner/verifier.mts) includes truncated diagnostics. | Unexpected values or sensitive details may reach evidence and the dashboard. | Validate provider metadata and define diagnostic redaction at persistence boundaries. |
 | The [dashboard](../app/page.tsx#L184) always suggests a Gateway key when Live AI is unavailable. The [worker](../runner/worker.mts) reports configuration acceptance, independent of service health. | Users may configure the wrong key or assume an unavailable provider is ready. | Give provider-specific setup guidance and distinguish configuration from observed connectivity. |
+
+## Engineering Squad compatibility
+
+The v1.0.0 paired validator rejects brackets in literal report paths, including the [Next.js runs proxy](../app/api/runs/%5B%5B...segments%5D%5D/route.ts). A parent-directory allowance cannot make the exact changed path valid in a report. Resolve this in the framework before using a formal v2 report for a change to that route.

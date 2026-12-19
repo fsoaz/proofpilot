@@ -256,3 +256,18 @@ Each follow-up input matched the preceding rejection or failed assertions. All 2
 ### OpenRouter session cost
 
 The user reported a session total of **USD 0.0087** from OpenRouter. No itemized billing data was supplied to separate the smoke, the initial dashboard run, and the five-run batch.
+
+## Archive control regression and Rehearsal, 2026-12-19 UTC
+
+[PP-001](PP-001-handoff.json) used Node 26.13.1, a clean `npm ci` in a temporary checkout, and rootless Podman with seccomp. The verifier image was rebuilt in temporary storage and had image ID `5dd24d9b9342179d515ba78b1938b7d747b695e5fc4f1d4009296541a903e317`. The tested `verifier/browser.mjs` had SHA-256 `f559a5d4a57d570fde67dc7adccacc389aef39b71fd6a14bafbdf0b9d0c540fe`.
+
+| Check | Observed result |
+| --- | --- |
+| Engineering Squad v1.0.0 `validate_handoff.py` | Passed Draft 2020-12 schema and declared-context checks. |
+| `npm run typecheck`, `npm test`, `npm run build` | Passed, including all 12 Node tests. |
+| `node scripts/accept-archive-controls.mts` on the original verifier | Reproduced the Playwright strict mode error in run `17632e86-117d-4039-8e64-298014cec5fd`. The worker reported `ERROR` and retained only the baseline artifacts. |
+| Archive control regression on the rebuilt verifier (`AC-1`, `AC-2`) | In both runs, the first candidate failed `visible`, skipped `persistence`, `explicit`, and `duplicates`, and retained a screenshot and trace. The assertion reached the next repair. Run `29cb4619-1b84-4ed5-a6cf-b7ca96d998d3` reached `VERIFIED` after repair. Run `174c866a-5378-49ed-914e-e110a9f3ea00` reached `FAILED` after both candidates were ambiguous. The Node suite also passed the verifier setup failure test, which requires `ERROR`. |
+| `node scripts/accept-rehearsal.mts` (`AC-3`) | Dashboard run `5c1e5ed4-d6fb-4c49-b0c9-c17617a25d60` and worker run `447d3bbd-3744-43d7-ad84-14b077a5545c` each rejected oversized submissions, failed `persistence` on attempt 1, and passed all eight checks on attempt 2. Both returned the historical verified hash `c124e3b700fef4eebaf801337a77a2683622dc24719956dd6b82bf938231dc78`. All expected artifacts were accessible through both routes. |
+| Scope and evidence review | The fixture, seed, acceptance definitions, worker verdict logic, and lockfiles were unchanged. The implementation session reviewed the diff and manifests, verified the retained ZIP archives, and compared the tested source with the working copy. |
+
+Manifests and artifacts are retained locally under `.proofpilot/PP-001-joamjojm/`. These runs used scripted candidates and no provider credentials.

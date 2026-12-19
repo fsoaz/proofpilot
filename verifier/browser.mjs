@@ -91,6 +91,12 @@ async function verify(page) {
     for (const title of titles) await assertUi(rows.filter({ hasText: title })).toHaveCount(1);
   }
 
+  async function openArchive() {
+    const archive = button("Archive");
+    await assertUi(archive, "Expected exactly one Archive button to open the Archive view.").toHaveCount(1);
+    await archive.click();
+  }
+
   if (baseline) {
     await rowsMatch(active(), seed.map((task) => task.title));
     screenshot = await page.screenshot();
@@ -114,7 +120,7 @@ async function verify(page) {
   }, canArchive);
   await check("retained", () => rowsMatch(active(), initialOpen), canArchive);
   const archiveVisible = await check("visible", async () => {
-    await button("Archive").click();
+    await openArchive();
     await rowsMatch(archived(), initialDone);
   }, canArchive);
 
@@ -126,7 +132,7 @@ async function verify(page) {
       await button("Active").click();
     }
     await rowsMatch(active(), initialOpen);
-    await button("Archive").click();
+    await openArchive();
     await rowsMatch(archived(), initialDone);
   }, archiveVisible);
 
@@ -140,14 +146,14 @@ async function verify(page) {
     await assertUi(checkBox(nextTask)).toBeChecked();
   });
   const explicit = await check("explicit", async () => {
-    await button("Archive").click();
+    await openArchive();
     await rowsMatch(archived(), initialDone);
     await button("Active").click();
     await assertUi(active().filter({ hasText: nextTask })).toHaveCount(1);
     await assertUi(checkBox(nextTask)).toBeChecked();
     await button("Archive completed").click();
     await assertUi(active().filter({ hasText: nextTask })).toHaveCount(0);
-    await button("Archive").click();
+    await openArchive();
     await rowsMatch(archived(), [...initialDone, nextTask]);
   }, persisted && completed);
   await check("duplicates", async () => {
