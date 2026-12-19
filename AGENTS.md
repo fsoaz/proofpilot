@@ -20,6 +20,12 @@ Use the current implementation, package scripts, and tests to verify documentati
 - Keep diffs focused. Preserve existing behavior and user changes outside the requested scope. Avoid speculative abstractions, unrelated refactoring, dependencies, and architectural changes without justification.
 - Never expose or commit secrets. Obtain explicit authorization before committing, pushing, merging, rewriting history, or making destructive changes. Use the GitHub CLI for GitHub work and prefix new branches with `fs/`.
 
+## Engineering Squad workflow
+
+- Use [Engineering Squad v1.0.0](https://github.com/fsoaz/engineering-squad/tree/v1.0.0) at commit `34661fc260c660f2c576df95f9426c0deb985d257aeca0f252043e2bc3240f95` from its separate checkout. Read the framework's `AGENTS.md`, relevant Skills, and their bundled references at that revision. Follow this repository's architecture, security boundaries, and validation commands for ProofPilot changes.
+- Use Fast for routine reversible work. Keep scope, acceptance criteria, checks, and closeout in one short record. Use Standard for work requiring a specification, a protocol v2 handoff and report, and review. Use Critical for changes to credentials, sensitive data, permissions, or other material risks. Require explicit planning approval, independent security review, and human delivery approval for Critical work.
+- Keep task records in `docs/execution/`. Pin the framework, application base, and specification revisions. Map each acceptance criterion to evidence for the exact reviewed candidate. Record actual checks and explain any that could not run. Validate formal handoffs before execution and handoff and report pairs before review. Obtain explicit authorization for commits, pushes, and delivery as required by the repository instructions.
+
 ## Repository map
 
 | Path | Responsibility |

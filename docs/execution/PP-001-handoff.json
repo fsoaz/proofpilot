@@ -1,0 +1,51 @@
+{
+  "protocol_version": "2.0",
+  "task_id": "PP-001",
+  "framework_revision": "34661fc260c660f2c576df95f9426c0deb985d257aeca0f252043e2bc3240f95",
+  "repository": "fsoaz/proofpilot",
+  "base_commit": "dc32a0ad1acaa7d8c77e506ca0281d085ae73e01",
+  "specification": {
+    "path": "docs/execution/current_task.md",
+    "revision": "dc32a0ad1acaa7d8c77e506ca0281d085ae73e01"
+  },
+  "objective": "Treat an ambiguous Archive control as a failed acceptance check, retaining screenshot and trace evidence and allowing the existing repair loop to continue.",
+  "risk": "standard",
+  "allowed_paths": [
+    "AGENTS.md",
+    "docs/execution/PP-001-handoff.json",
+    "verifier/browser.mjs",
+    "scripts/accept-archive-controls.mts",
+    "docs/ROADMAP.md",
+    "docs/TECHNICAL_DEBT.md",
+    "docs/standards/testing.md",
+    "docs/execution/current_task.md",
+    "docs/execution/test_evidence.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "description": "A deterministic candidate with two Archive controls produces a failed visible check with actionable feedback, skips dependent checks, and keeps a screenshot and trace. The verifier leaves unexpected infrastructure errors classified as ERROR."
+    },
+    {
+      "id": "AC-2",
+      "description": "The worker passes the failed assertion to the next repair and preserves failed attempt evidence. Exhausting the attempts on browser assertions produces FAILED."
+    },
+    {
+      "id": "AC-3",
+      "description": "Rehearsal through both local HTTP entry points still fails persistence in attempt 1 and passes all eight checks in attempt 2, with matching tested hash and retrievable artifacts. The seed, original fixture, and scenario acceptance criteria stay intact."
+    }
+  ],
+  "required_checks": [
+    "typecheck",
+    "node-tests",
+    "production-build",
+    "archive-controls-browser-regression",
+    "rehearsal-http-acceptance",
+    "scope-and-evidence-review"
+  ],
+  "assumptions": [
+    "The integration approval covers local planning and implementation only. Git and delivery operations require explicit authorization.",
+    "The regression and HTTP acceptance require Node 26.13.1, lockfile-matching dependencies, and a compatible rootless Podman host with a freshly built verifier. No provider credentials are needed."
+  ],
+  "planning_approval": "not_required"
+}
