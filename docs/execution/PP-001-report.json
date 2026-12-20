@@ -1,0 +1,72 @@
+{
+  "protocol_version": "2.0",
+  "task_id": "PP-001",
+  "handoff_revision": "0c75554e8df80b7f8c01ada69c835c29abacdba2",
+  "result_commit": "e878343f48e594da3cdc8e0d4531bf918769c949",
+  "status": "approved",
+  "checks": [
+    {
+      "id": "typecheck",
+      "status": "PASS",
+      "evidence": "npm run typecheck exited 0 with Node 26.13.1 and a clean npm ci. See docs/execution/test_evidence.md#archive-control-regression-and-rehearsal-2026-12-19-utc."
+    },
+    {
+      "id": "node-tests",
+      "status": "PASS",
+      "evidence": "npm test exited 0 with all 12 Node tests passing, including infrastructure failure classification. See the PP-001 validation record in docs/execution/test_evidence.md."
+    },
+    {
+      "id": "production-build",
+      "status": "PASS",
+      "evidence": "npm run build exited 0 and built the Next.js production dashboard used in HTTP acceptance. See the PP-001 validation record in docs/execution/test_evidence.md."
+    },
+    {
+      "id": "archive-controls-browser-regression",
+      "status": "PASS",
+      "evidence": "node scripts/accept-archive-controls.mts reproduced the strict mode error on the baseline (exit 1) and passed on the rebuilt verifier (exit 0). Manifests and browser artifacts are in .proofpilot/PP-001-joamjojm/archive-regression/."
+    },
+    {
+      "id": "rehearsal-http-acceptance",
+      "status": "PASS",
+      "evidence": "node scripts/accept-rehearsal.mts exited 0. The dashboard and direct worker runs both reached VERIFIED and served the expected evidence. See .proofpilot/PP-001-joamjojm/http-rehearsal/."
+    },
+    {
+      "id": "scope-and-evidence-review",
+      "status": "PASS",
+      "evidence": "Reviewed nine changed paths against the pinned base and allowlist, compared all 37 committed runtime and configuration files to the tested checkout, and checked five retained manifests and all 13 ZIP traces. The fixture, seed, worker verdict logic, and lockfiles were unchanged."
+    }
+  ],
+  "acceptance_evidence": [
+    {
+      "id": "AC-1",
+      "status": "PASS",
+      "evidence": "Run 29cb4619-1b84-4ed5-a6cf-b7ca96d998d3 recorded a failed visible check and skipped persistence, explicit, and duplicates while retaining the screenshot, trace, and diff. The runner setup failure test passed with ERROR."
+    },
+    {
+      "id": "AC-2",
+      "status": "PASS",
+      "evidence": "Run 29cb4619-1b84-4ed5-a6cf-b7ca96d998d3 forwarded the assertion to its next attempt and reached VERIFIED. Run 174c866a-5378-49ed-914e-e110a9f3ea00 retained both ambiguous candidates and reached FAILED after exhaustion."
+    },
+    {
+      "id": "AC-3",
+      "status": "PASS",
+      "evidence": "Dashboard run 5c1e5ed4-d6fb-4c49-b0c9-c17617a25d60 and worker run 447d3bbd-3744-43d7-ad84-14b077a5545c reproduced the expected persistence failure, the eight-check pass, and hash c124e3b700fef4eebaf801337a77a2683622dc24719956dd6b82bf938231dc78. Each run's registered screenshot, trace, and diff responses were checked through both local routes."
+    }
+  ],
+  "findings": [],
+  "blockers": [],
+  "deviations": [
+    "Scope and evidence review used the implementation session. A separate reviewer context was unavailable."
+  ],
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/ROADMAP.md",
+    "docs/TECHNICAL_DEBT.md",
+    "docs/execution/PP-001-handoff.json",
+    "docs/execution/current_task.md",
+    "docs/execution/test_evidence.md",
+    "docs/standards/testing.md",
+    "scripts/accept-archive-controls.mts",
+    "verifier/browser.mjs"
+  ]
+}
